@@ -1,0 +1,8 @@
+name=ThingsintheDark-Addon
+id=ThingsintheDarkAddon
+description=Optional extra for FMG Things in the Dark: near you, the Mimic's copy repeats what you say in voice chat, with your own voice.
+modversion=0.1.0
+require=\ZombieBuddy,\FMGThingsInTheDark
+javaJarFile=media/java/client/ThingsintheDarkAddon.jar
+javaPkgName=titd.addon
+ZBVersionMin=2.3.4

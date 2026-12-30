@@ -1,0 +1,7 @@
+Thumbs.db
+Desktop.ini
+.vscode/
+*.tmp
+*.log
+docs/test-results.json
+docs/test-shots/
