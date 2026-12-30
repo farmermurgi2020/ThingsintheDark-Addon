@@ -42,6 +42,22 @@ serverCmd(M, "say", { id = "zz", key = 6, clip = 1 }) check(#said == 1, "a voice
 me = nil go(300) check(true, "no player for a moment: no crash") me = { isDead = function() return dead end }
 client = false list = { { "bob", mine } } was = #calls go(500) check(#calls == was, "single player: nothing")
 
+-- the notice on joining
+do
+    local look, boxes, lines, off, echo = nil, {}, {}, 0, ThingsInTheDarkAddonEcho
+    Events = { OnTick = { Add = function(f) look = f end, Remove = function(f) if f == look then off = off + 1 look = function() end end end } }
+    getText = function(k) return "text of " .. k end getCore = function() return { getScreenWidth = function() return 1920 end, getScreenHeight = function() return 1080 end } end
+    ISModalRichText = { new = function(self, x, y, w, h, text) return { initialise = function() end, addToUIManager = function() boxes[#boxes + 1] = text end } end }
+    client, ThingsInTheDarkAddonEcho = true, nil
+    runFile("client/ThingsintheDarkAddonNotice.lua")
+    local function wait(ms) for _ = 1, ms / 100 do now = now + 100 look() end end
+    wait(20000) check(#boxes == 0, "no Java part, nothing recorded: no notice") ThingsInTheDarkAddonEcho = echo wait(3000) check(#boxes == 0, "not in the first seconds")
+    wait(3000) check(#boxes == 1 and string.find(boxes[1], "NoticeTitle") and off == 0, "a window, while the chat isn't there yet")
+    ISChat = { instance = { tabs = { { tabID = 0 } } }, addLineInChat = function(m, tab) if m:getAuthor() == nil then lines[#lines + 1] = m:getTextWithPrefix() .. tab end end } wait(5000)
+    check(#lines == 1 and string.find(lines[1], "TitDAddon_Notice") and #boxes == 1, "a line in General") wait(600000) check(#lines == 1 and #boxes == 1 and off == 1, "once")
+    client = false
+end
+
 -- === the server ===
 isServer = function() return true end
 local cmd, zombieDead, mail, rolls = nil, nil, {}, 0

@@ -1,0 +1,4 @@
+{
+    "IGUI_TitDAddon_NoticeTitle": "Your voice on this server",
+    "IGUI_TitDAddon_Notice": "When something that looks like you is near, what you say in voice chat is recorded. If it takes your body, players near that body hear your last sentences from it, until it is killed. The recordings are only held in memory and are then deleted. If you don't want this, don't use voice chat near it."
+}

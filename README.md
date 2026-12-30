@@ -15,5 +15,6 @@ Optional add-on for **FMG Things in the Dark** (Project Zomboid Build 42). Proto
 - They stay on your own PC as long as you live. **Only when the Mimic takes your body** are the last five (a minute in all, 45 seconds each at most) sent to the server, which hands them to players within 30 tiles of that body. After that your own PC deletes them.
 - They are deleted on the server and in every player's game as soon as the taken body is killed. Also: when somebody removes the body before it gets up, when the server restarts, and in your game when you leave the server.
 - If the Mimic goes without taking you, your recordings are deleted 10 seconds later and never leave your PC.
+- Everybody whose voice can be recorded is told so each time they join, in the General chat and in a window on the screen.
 - If you don't want this, don't use voice chat near your Mimic, or answer ZombieBuddy's question with No.
 - The code: [Echo.java](java/src/titd/addon/Echo.java) (your game), [ThingsintheDarkAddonServer.lua](ThingsintheDarkAddon/42/media/lua/server/ThingsintheDarkAddonServer.lua) (the server), [Bodies.java](java/src/titd/addon/Bodies.java) (other players' games). The checks: [EchoTest.java](java/test/EchoTest.java), [check.lua](tools/check.lua).
