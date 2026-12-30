@@ -1,7 +1,7 @@
 name=ThingsintheDark-Addon
 id=ThingsintheDarkAddon
-description=Optional extra for FMG Things in the Dark: near you, the Mimic repeats what you say in voice chat, in your own voice, like over a walkie-talkie. Recordings stay in memory on your own PC and are deleted.
-modversion=0.2.0
+description=Optional extra for FMG Things in the Dark: near you, the Mimic's copy repeats what you say in voice chat, in your own voice, like over a walkie-talkie. If the Mimic takes your body, players near that body hear your last recordings from it until it is killed. Memory only, never on disk.
+modversion=0.3.0
 require=\ZombieBuddy,\FMGThingsInTheDark
 javaJarFile=media/java/client/ThingsintheDarkAddon.jar
 javaPkgName=titd.addon

@@ -19,18 +19,20 @@ import zombie.network.GameClient;
 public class Voice implements Echo.Out {
     static final Echo echo = new Echo(work -> { Thread t = new Thread(work, "ThingsintheDarkAddon radio"); t.setDaemon(true); t.start(); });
     static final Voice out = new Voice();
+    static final Bodies bodies = new Bodies(Voice::new);
     static volatile boolean broken;
     private static boolean watching;
     private long sound, channel;
     private int soundRate;
 
-    // --- Lua, at least once a second: ThingsInTheDarkAddonEcho(x, y, z, delay in ms, reach in tiles, true for the taken body) while something can speak;
-    // ThingsInTheDarkAddonSilence() when nothing can; ThingsInTheDarkAddonKeep() while the recordings are still needed; ThingsInTheDarkAddonForget(why) ---
+    // --- Lua. Your copy: Echo(x, y, z, delay in ms, reach in tiles) at least once a second while it can speak, Silence() when it can't; Keep() while the
+    // recordings are still needed; Forget(why). To the server when your body is taken: Pack() = how many pieces, Piece(1..), Clips(), Seconds(1..).
+    // Anybody's taken body: Load(id, piece), Body(id, x, y, z, reach) at least once a second, Say(id, 1..), Drop(id, why). All called ThingsInTheDarkAddon... ---
     @LuaMethod(name = "ThingsInTheDarkAddonEcho", global = true)
-    public static boolean echoFrom(double x, double y, double z, double delay, double reach, boolean taken) {
+    public static boolean echoFrom(double x, double y, double z, double delay, double reach) {
         if (broken) return false;
         watch();
-        echo.at((float) x, (float) y, (float) z, (long) delay, (float) reach, taken, System.currentTimeMillis());
+        echo.at((float) x, (float) y, (float) z, (long) delay, (float) reach, System.currentTimeMillis());
         return true;
     }
     @LuaMethod(name = "ThingsInTheDarkAddonSilence", global = true)
@@ -40,6 +42,30 @@ public class Voice implements Echo.Out {
     @LuaMethod(name = "ThingsInTheDarkAddonForget", global = true)
     public static void forget(String why) { echo.wipe(why, out); }
 
+    @LuaMethod(name = "ThingsInTheDarkAddonPack", global = true)
+    public static double pack() { return broken ? 0 : echo.pack(); }
+    @LuaMethod(name = "ThingsInTheDarkAddonPiece", global = true)
+    public static String piece(double i) { return echo.piece((int) i - 1); }
+    @LuaMethod(name = "ThingsInTheDarkAddonClips", global = true)
+    public static double clips() { return echo.clips(); }
+    @LuaMethod(name = "ThingsInTheDarkAddonSeconds", global = true)
+    public static double seconds(double clip) { return echo.seconds((int) clip - 1); }
+    @LuaMethod(name = "ThingsInTheDarkAddonLoad", global = true)
+    public static boolean load(String id, String piece) {
+        if (broken || id == null || piece == null) return false;
+        watch();
+        return bodies.load(id, piece);
+    }
+    @LuaMethod(name = "ThingsInTheDarkAddonBody", global = true)
+    public static void body(String id, double x, double y, double z, double reach) { bodies.at(id, (float) x, (float) y, (float) z, (float) reach, System.currentTimeMillis()); }
+    @LuaMethod(name = "ThingsInTheDarkAddonSay", global = true)
+    public static boolean say(String id, double clip) {
+        try { return !broken && bodies.say(id, (int) clip - 1, (Integer) of("sampleRate"), System.currentTimeMillis()); }
+        catch (Throwable t) { fail("speaking", t); return false; }
+    }
+    @LuaMethod(name = "ThingsInTheDarkAddonDrop", global = true)
+    public static double drop(String id) { return bodies.drop(id); }
+
     // The game's voice thread sleeps once you have left a server, so the deleting doesn't depend on it.
     private static synchronized void watch() {
         if (watching) return;
@@ -48,7 +74,7 @@ public class Voice implements Echo.Out {
             while (true) {
                 try {
                     Thread.sleep(1000);
-                    if (!GameClient.client || GameClient.connection == null) echo.wipe("you left the server", out);
+                    if (!GameClient.client || GameClient.connection == null) { echo.wipe("you left the server", out); bodies.drop(null); }
                     else echo.unsure(System.currentTimeMillis(), out);
                 } catch (Throwable e) { fail("deleting", e); }
             }
@@ -61,7 +87,7 @@ public class Voice implements Echo.Out {
         if (!broken) System.out.println("[ThingsintheDarkAddon] error in " + where + ", the echo is off until the game is restarted: " + t);
         broken = true;
         echo.gone();
-        try { echo.wipe("the echo is off", out); } catch (Throwable again) { }
+        try { echo.wipe("the echo is off", out); bodies.drop(null); } catch (Throwable again) { }
     }
 
     // What the game itself asks before it sends a piece.
@@ -84,7 +110,10 @@ public class Voice implements Echo.Out {
         try {
             IsoPlayer me = IsoPlayer.getInstance();
             if (!GameClient.client || me == null) echo.gone();
-            echo.tick(me == null ? 0 : me.getX(), me == null ? 0 : me.getY(), me == null ? 0 : me.getZ(), System.currentTimeMillis(), out);
+            long now = System.currentTimeMillis();
+            float x = me == null ? 0 : me.getX(), y = me == null ? 0 : me.getY(), z = me == null ? 0 : me.getZ();
+            echo.tick(x, y, z, now, out);
+            bodies.tick(x, y, z, now);
         } catch (Throwable t) { fail("playing", t); }
     }
 
