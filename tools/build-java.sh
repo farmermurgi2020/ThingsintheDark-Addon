@@ -10,7 +10,7 @@ B="$(mktemp -d)"; trap 'rm -rf "$B"' EXIT; W="$(cygpath -m "$B")"; CP="$GAME/pro
 mkdir "$B/main" "$B/test"
 "$JDK/bin/javac" --release 25 -encoding UTF-8 -nowarn -proc:none -cp "$CP" -d "$W/main" java/src/titd/addon/*.java
 "$JDK/bin/javac" --release 25 -encoding UTF-8 -proc:none -cp "$W/main;$CP" -d "$W/test" java/test/*.java
-echo "== Java"; "$JDK/bin/java" -cp "$W/test;$W/main;$CP" EchoTest
+echo "== Java"; "$JDK/bin/java" -cp "$W/test;$W/main;$CP" titd.addon.EchoTest
 printf 'Premain-Class: HookTest\nCan-Retransform-Classes: true\nCan-Redefine-Classes: true\n' > "$B/m.txt"; "$JDK/bin/jar" --create --file "$W/agent.jar" --manifest "$W/m.txt" -C "$W/test" HookTest.class
 "$JDK/bin/java" -javaagent:"$W/agent.jar" -cp "$W/agent.jar;$W/test;$W/main;$CP" HookTest > "$B/hooks.log" 2>&1 || { tail -30 "$B/hooks.log"; echo "!! ZombieBuddy can't attach the hooks"; exit 1; }
 grep "^hooks:" "$B/hooks.log"

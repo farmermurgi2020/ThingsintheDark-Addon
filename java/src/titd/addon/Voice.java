@@ -13,32 +13,55 @@ import zombie.input.GameKeyboard;
 import zombie.input.KeybindId;
 import zombie.network.GameClient;
 
-// The game's side (42.23.0): VoiceManager.UpdateVMClient reads the microphone with javafmod.FMOD_Sound_GetData and sends each piece you mean to send. We copy
-// the same pieces there and play them on the same thread, the way the game plays other players' voices (VoiceManager.getUserPlaySound). In single player the
-// game doesn't read the microphone, so there is nothing to echo.
+// The game's side (42.23.0): VoiceManager.UpdateVMClient reads the microphone with javafmod.FMOD_Sound_GetData and sends each piece you mean to send. We hand
+// the same pieces to Echo there, and it plays on the same thread, the way the game plays other players' voices (VoiceManager.getUserPlaySound). In single
+// player the game doesn't read the microphone, so there is nothing to echo.
 public class Voice implements Echo.Out {
-    static final Echo echo = new Echo();
+    static final Echo echo = new Echo(work -> { Thread t = new Thread(work, "ThingsintheDarkAddon radio"); t.setDaemon(true); t.start(); });
     static final Voice out = new Voice();
     static volatile boolean broken;
-    private static long lastHeard, firstHeard;
-    private static int pieces, bytes, peak, before;
+    private static boolean watching;
     private long sound, channel;
     private int soundRate;
 
-    // --- Lua: ThingsInTheDarkAddonEcho(x, y, z, delay in ms, reach in tiles), at least once a second; ThingsInTheDarkAddonSilence() ---
+    // --- Lua, at least once a second: ThingsInTheDarkAddonEcho(x, y, z, delay in ms, reach in tiles, true for the taken body) while something can speak;
+    // ThingsInTheDarkAddonSilence() when nothing can; ThingsInTheDarkAddonKeep() while the recordings are still needed; ThingsInTheDarkAddonForget(why) ---
     @LuaMethod(name = "ThingsInTheDarkAddonEcho", global = true)
-    public static boolean echoFrom(double x, double y, double z, double delay, double reach) {
+    public static boolean echoFrom(double x, double y, double z, double delay, double reach, boolean taken) {
         if (broken) return false;
-        echo.at((float) x, (float) y, (float) z, (long) delay, (float) reach, System.currentTimeMillis());
+        watch();
+        echo.at((float) x, (float) y, (float) z, (long) delay, (float) reach, taken, System.currentTimeMillis());
         return true;
     }
     @LuaMethod(name = "ThingsInTheDarkAddonSilence", global = true)
     public static void silent() { echo.gone(); }
+    @LuaMethod(name = "ThingsInTheDarkAddonKeep", global = true)
+    public static void keep() { echo.needed(System.currentTimeMillis()); }
+    @LuaMethod(name = "ThingsInTheDarkAddonForget", global = true)
+    public static void forget(String why) { echo.wipe(why, out); }
+
+    // The game's voice thread sleeps once you have left a server, so the deleting doesn't depend on it.
+    private static synchronized void watch() {
+        if (watching) return;
+        watching = true;
+        Thread t = new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(1000);
+                    if (!GameClient.client || GameClient.connection == null) echo.wipe("you left the server", out);
+                    else echo.unsure(System.currentTimeMillis(), out);
+                } catch (Throwable e) { fail("deleting", e); }
+            }
+        }, "ThingsintheDarkAddon privacy");
+        t.setDaemon(true);
+        t.start();
+    }
 
     static void fail(String where, Throwable t) {
+        if (!broken) System.out.println("[ThingsintheDarkAddon] error in " + where + ", the echo is off until the game is restarted: " + t);
         broken = true;
         echo.gone();
-        System.out.println("[ThingsintheDarkAddon] error in " + where + ", the echo is off until the game is restarted: " + t);
+        try { echo.wipe("the echo is off", out); } catch (Throwable again) { }
     }
 
     // What the game itself asks before it sends a piece.
@@ -52,14 +75,7 @@ public class Voice implements Echo.Out {
         try {
             IsoPlayer me = IsoPlayer.getInstance();
             if (me == null || me.isDead() || !sending(d)) return;
-            long now = System.currentTimeMillis();
-            int length = (int) Math.min(d.size, buffer.length);
-            if (!echo.hear(buffer, length, me.getX(), me.getY(), me.getZ(), now)) return;
-            if (pieces == 0) { firstHeard = now; before = echo.played; }
-            pieces++;
-            bytes += length;
-            lastHeard = now;
-            for (int i = 0; i + 1 < length; i += 2) peak = Math.max(peak, Math.abs((short) (buffer[i] & 255 | buffer[i + 1] << 8)));
+            echo.hear(buffer, (int) Math.min(d.size, buffer.length), (Integer) of("sampleRate"), me.getX(), me.getY(), me.getZ(), System.currentTimeMillis());
         } catch (Throwable t) { fail("hearing", t); }
     }
 
@@ -68,13 +84,7 @@ public class Voice implements Echo.Out {
         try {
             IsoPlayer me = IsoPlayer.getInstance();
             if (!GameClient.client || me == null) echo.gone();
-            long now = System.currentTimeMillis();
-            echo.tick(me == null ? 0 : me.getX(), me == null ? 0 : me.getY(), me == null ? 0 : me.getZ(), now, out);
-            if (pieces > 0 && echo.waiting() == 0 && now - lastHeard > 500) {
-                System.out.println(String.format("[ThingsintheDarkAddon] you spoke for %d ms: %d pieces, %d bytes, loudest %d of 32767; %d pieces played back at %d Hz",
-                    lastHeard - firstHeard, pieces, bytes, peak, echo.played - before, out.soundRate));
-                pieces = bytes = peak = 0;
-            }
+            echo.tick(me == null ? 0 : me.getX(), me == null ? 0 : me.getY(), me == null ? 0 : me.getZ(), System.currentTimeMillis(), out);
         } catch (Throwable t) { fail("playing", t); }
     }
 
@@ -83,7 +93,7 @@ public class Voice implements Echo.Out {
         f.setAccessible(true);
         return f.get(VoiceManager.instance);
     }
-    private void open() {
+    private synchronized void open() {
         try {
             int rate = (Integer) of("sampleRate");          // the server's setting; another one after joining another server
             if (channel != 0 && rate == soundRate) return;
@@ -99,7 +109,7 @@ public class Voice implements Echo.Out {
             if (group != 0) javafmod.FMOD_Channel_SetChannelGroup(channel, group);
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
-    private void close() {
+    private synchronized void close() {
         if (channel != 0) javafmod.FMOD_Channel_Stop(channel);
         if (sound != 0) javafmod.FMOD_RAWPlaySound_Release(sound);
         sound = channel = 0;
@@ -114,6 +124,7 @@ public class Voice implements Echo.Out {
     }
     @Override public void play(byte[] pcm, int length) { javafmod.FMOD_System_RAWPlayData(sound, pcm, length); }
     @Override public void silence() { close(); }
+    @Override public void log(String text) { System.out.println("[ThingsintheDarkAddon] " + text); }
 
     @Patch(className = "fmod.javafmod", methodName = "FMOD_Sound_GetData", warmUp = true)
     public static class Microphone {

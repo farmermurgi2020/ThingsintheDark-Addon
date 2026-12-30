@@ -2,13 +2,18 @@
 
 ## Batch 1: The echo (v0.1.0)
 
-Where: hosted
+- Result: 2026-12-30, v0.1.0, owner's hosted game. VE1, VE2, VE3 pass. VE4 fails: the whole recording played on after the change. The log shows why: the debug option "from this tile" was still on and spoke instead of the copy. The option is gone in v0.2.0.
 
-Quit to the desktop first. ThingsintheDark-Addon on for the server and in the main menu's mod list, ZombieBuddy and FMG Things in the Dark too. Answer ZombieBuddy's question with Yes. Debug mode, voice chat on. Headset.
+## Batch 2: Like a walkie-talkie, once you are silent (v0.2.0)
+
+Where: hosted. Needs FMG Things in the Dark v0.5.67.
+
+Quit to the desktop first. FMG Things in the Dark, ThingsintheDark-Addon and ZombieBuddy on **in the main menu's mod list too**, then host. Answer ZombieBuddy's question with Yes (new Java). Debug mode, voice chat on.
 
 | ID | Steps | Expected |
 |---|---|---|
-| VE1 | Right-click a tile about 4 tiles away > "Voice echo test: from this tile". Hold the voice key and say a sentence | Your own voice comes back from that tile about half a second later, whole and clear |
-| VE2 | Walk round the tile and away from it while you talk, then "Voice echo test: stop" and talk | It comes from the right side, gets quieter, and is gone past 10 tiles. After stop: nothing |
-| VE3 | Mimic test menu: a copy near you. Talk without and with the voice key | Without: nothing. With: the copy says it after you, from where it stands |
-| VE4 | Talk while the copy changes into its true form | The echo stops at once |
+| VE5 | A copy within 10 tiles. Say a sentence of about 5 seconds, let the voice key go | Nothing while you talk. After you stop, the copy says all of it, like over a walkie-talkie |
+| VE6 | Hold the voice key: say something, then stay silent with the key still down | It speaks after about a second of silence, or after the Mimic delay if that is longer |
+| VE7 | Say something long, and let it change into its true form while it repeats it | It stops within a second |
+| VE8 | Copy near you: say two sentences and let it repeat them. Test menu: a taken body with no weapon, then remove the Mimic. God mode on. Stay within 10 tiles and silent for a minute, then talk to the body | It says your earlier sentences now and then, and repeats what you say to it |
+| VE9 | Kill the taken body | It is silent at once. Claude reads "deleted ... your taken body is dead" in the log |

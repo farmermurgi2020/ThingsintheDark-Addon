@@ -2,7 +2,7 @@ package titd.addon;
 
 // ThingsintheDark-Addon, Java side: loaded by ZombieBuddy, on players' games only (the JAR lies in media/java/client).
 public class Main {
-    public static final String VERSION = "0.1.0";       // the mod's version at the last Java change: a new JAR has to be approved again
+    public static final String VERSION = "0.2.0";       // the mod's version at the last Java change: a new JAR has to be approved again
 
     public static void main(String[] args) {
         System.out.println("[ThingsintheDarkAddon] Java " + VERSION + " loaded");

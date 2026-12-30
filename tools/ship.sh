@@ -13,5 +13,6 @@ if [ -n "${1:-}" ]; then
   git remote | grep -q . && git push -q || echo "   no remote: not pushed"
   git log --oneline -1
 fi
+if tasklist 2>/dev/null | grep -qi ProjectZomboid; then echo "!! the game is running: NOT copied to Zomboid mods. Quit to the desktop and run this again."; exit 0; fi
 echo "== copy to Zomboid\\mods"
 node tools/mirror.js "$MOD" "$USERPROFILE/Zomboid/mods/$MOD"

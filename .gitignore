@@ -5,3 +5,5 @@ Desktop.ini
 *.log
 docs/test-results.json
 docs/test-shots/
+# Owner-supplied raw sounds: never in the repo
+[Cc]ontent/
