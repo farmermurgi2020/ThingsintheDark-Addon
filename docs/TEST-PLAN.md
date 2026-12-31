@@ -19,12 +19,8 @@ Quit to the desktop first. FMG Things in the Dark, ThingsintheDark-Addon and Zom
 | VE8 | God mode on. Copy near you: say two different sentences and let it repeat them. Test menu: "Taken body 14 tiles ahead, no weapon", remove the Mimic, walk to the body. Stay within 10 tiles for a minute, silent | It gets up and says your two sentences now and then, 8 to 20 seconds apart |
 | VE9 | Kill the taken body | It is silent at once and stays so. Claude reads in both logs that the recordings were deleted |
 
-## Batch 3: With a second player (v0.3.0)
+- Result: 2026-12-30, v0.3.1, owner's hosted game: all pass (owner: everything works as intended). From the logs: the notice once, not again after the owner died; 11 recordings of 0.7 to 23 s, 10 played by the copy, always after the owner was silent; the change to the true form cut the tenth, 12 s long, off after 8 s; the Mimic really took the owner's body, 2 recordings went to the server and off the owner's PC, the body played them 4 times; killed: deleted on the server and on the PC in the same moment.
 
-Where: dedicated, with somebody else. Only after batch 2.
+## Batch 3: With a second player
 
-| ID | Steps | Expected |
-|---|---|---|
-| VD1 | Talk near your copy, then let the Mimic really kill you. The other player goes to your body | It gets up; they hear your earlier sentences from it |
-| VD2 | Both stand near it | Both hear the same sentence at the same moment |
-| VD3 | One of you kills it | Silent for both. Claude reads the deleting in the logs of both games and the server |
+VD1 to VD3: in docs/TEST-PLAN.md of FMG-Things-in-the-Dark ("Dedicated 3"), where the Workbench shows them. New tests of this add-on go there too.
