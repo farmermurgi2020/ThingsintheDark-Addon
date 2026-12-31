@@ -1,0 +1,47 @@
+version=1
+title=FMG Things in the Dark - Voice Add-on
+description=[h2]FMG Things in the Dark - Voice Add-on[/h2]
+description=[b]Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3863087270]FMG Things in the Dark[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853]ZombieBuddy[/url].[/b] Prototype: please report anything odd.
+description=
+description=The Mimic already looks like you. With this add-on it sounds like you too.
+description=
+description=[h2]What it does[/h2]
+description=[list]
+description=[*]Speak in voice chat near your Mimic's copy, and it repeats your words in your own voice, like over a walkie-talkie. Only you hear that.
+description=[*]If the Mimic takes your body, that body says the last things you said now and then. Every player near it hears them, until somebody kills it.
+description=[/list]
+description=
+description=[h2]Your voice and your privacy[/h2]
+description=[list]
+description=[*]Only what you already send to the game's voice chat is recorded, and only while your copy or your taken body is near you.
+description=[*]Recordings are only held in memory. This add-on never writes them to disk.
+description=[*]They stay on your own PC as long as you live. Only when the Mimic takes your body do the last five go to the server, which hands them to players near that body.
+description=[*]They are deleted everywhere as soon as that body is killed.
+description=[*]Every player is told so each time they join. If you don't want this, don't use voice chat near your Mimic, or answer ZombieBuddy's question with No.
+description=[*]The code is public: [url=https://github.com/farmermurgi2020/ThingsintheDark-Addon]GitHub[/url].
+description=[/list]
+description=
+description=[h2]Good to know[/h2]
+description=[list]
+description=[*]Multiplayer only, hosted games included, with the game's voice chat switched on.
+description=[*]Contains Java. ZombieBuddy asks each player once whether to allow it, and again only when the Java part changes.
+description=[*]Needed on the server and on every player's game. The server itself runs no Java for it.
+description=[*]Built for Build 42. Tested on 42.23.0 on a hosted game with one player. Dedicated servers and several players: testing now.
+description=[/list]
+description=
+description=[h2]What inspired this mod[/h2]
+description=Some of my ideas can't be done with Lua, the language normal Project Zomboid mods are written in. They live here, in an add-on of their own, so if you don't want it, you don't have to get it. FMG Things in the Dark is the main dish. This is the dessert.
+description=
+description=[h2]Play it on Thunderdome[/h2]
+description=[img]https://raw.githubusercontent.com/farmermurgi2020/fmg-workshop-assets/main/thunderdome.png[/img]
+description=FMG Things in the Dark is built for and optimized on the Thunderdome server. Come see it the way it was meant to be played.
+description=
+description=[h2]Join the Discord[/h2]
+description=Report bugs, suggest features, or join the Thunderdome crew:
+description=[url=https://discord.gg/nrweMUpz4G][img]https://raw.githubusercontent.com/farmermurgi2020/fmg-workshop-assets/main/discord.gif[/img][/url]
+description=
+description=[h2]Support me[/h2]
+description=My mods are free and always will be. If one made your run better, a coffee helps keep them coming:
+description=[url=https://ko-fi.com/farmermurgi][img]https://raw.githubusercontent.com/farmermurgi2020/fmg-workshop-assets/main/kofi-support.gif[/img][/url]
+tags=Build 42;Multiplayer
+visibility=unlisted

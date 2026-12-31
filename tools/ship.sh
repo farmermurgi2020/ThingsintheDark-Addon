@@ -17,3 +17,9 @@ fi
 if tasklist 2>/dev/null | grep -qi ProjectZomboid; then echo "!! the game is running: NOT copied to Zomboid mods. Quit to the desktop and run this again."; exit 0; fi
 echo "== copy to Zomboid\\mods"
 node tools/mirror.js "$MOD" "$USERPROFILE/Zomboid/mods/$MOD"
+# Once the Workshop upload folder exists the game loads that copy first, so it has to match too.
+WS="$USERPROFILE/Zomboid/Workshop/FMG Things in the Dark - Voice Add-on"
+if [ -d "$WS" ]; then
+  echo "== copy to the Workshop upload folder"
+  node tools/mirror.js "$MOD" "$WS/Contents/mods/$MOD"
+fi
