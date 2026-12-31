@@ -11,7 +11,7 @@
 ## Discord post (post it once the page is public)
 ```
 **FMG Things in the Dark - Voice Add-on 0.3.1 is out!**
-<WORKSHOP LINK>
+<https://steamcommunity.com/sharedfiles/filedetails/?id=3867429978>
 
 The Mimic already looks like you. Now it sounds like you too.
 
