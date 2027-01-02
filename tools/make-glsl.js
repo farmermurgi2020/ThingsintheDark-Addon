@@ -1,7 +1,7 @@
 // The pieces of shader of java/look as one Java class. Usage: node tools/make-glsl.js <Glsl.java> <folder: the three whole pieces, for the checks>
 const fs = require("fs"), D = __dirname + "/../java/look/titd/look/", read = f => fs.readFileSync(D + f, "utf8").replace(/\r\n/g, "\n");
-// The layers of the fire, the innermost first: how large (1 = as in the game's own view) and how dark. SKIN: how dark the innermost flames are where they lick over its body.
-const SIZE = [.43, .59, .78, 1], DARK = [1, .88, .74, .6], SKIN = .9;
+// The layers of the fire, the innermost first: how large (1 = as in the game's own view) and how dark. SKIN: how dark the innermost flames are where they lick over its body: hardly, its belly must stay visible (owner, test VD1).
+const SIZE = [.43, .59, .78, 1], DARK = [1, .88, .74, .6], SKIN = .2;
 const num = x => x.toFixed(3), list = l => `float[${l.length}](${l.map(num).join(", ")})`;
 const plain = t => t.split("\n").filter(l => l && !/^\s*\/\//.test(l) || /^\s*\/\/(WHERE|DARK|LAYERS|BLAZE)$/.test(l)).map(l => l.replace(/ {10}\/\/.*/, "")).join("\n") + "\n";
 const put = (text, mark, what) => { const m = text.match(new RegExp("^( *)//" + mark + "\\n", "m")); if (!m) throw Error("no place for " + mark); return text.replace(m[0], () => what.split("\n").filter(l => l).map(l => m[1] + l + "\n").join("")); };
