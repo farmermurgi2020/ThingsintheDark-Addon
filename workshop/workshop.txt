@@ -47,4 +47,4 @@ description=[h2]Support me[/h2]
 description=My mods are free and always will be. If one made your run better, a coffee helps keep them coming:
 description=[url=https://ko-fi.com/farmermurgi][img]https://raw.githubusercontent.com/farmermurgi2020/fmg-workshop-assets/main/kofi-support.gif[/img][/url]
 tags=Build 42;Multiplayer
-visibility=unlisted
+visibility=public
