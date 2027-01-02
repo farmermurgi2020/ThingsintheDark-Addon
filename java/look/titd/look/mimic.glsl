@@ -78,18 +78,18 @@ if (mine >= 0) {
       for (int i = 0; i < 4; i++) {
         float n = float(i), s = fract(turn + n * 0.25 + own * 0.618), hand = mod(n, 2.0) < 0.5 ? 1.0 : -1.0;
         vec2 d = q - vec2(hand * (0.15 + 0.05 * sin(own * 5.0 + n * 2.0)), 1.25 * s - 0.05);
-        float a = hand * 2.4 * sin(3.14159 * s) * exp(-dot(d, d) / 0.022);
+        float a = hand * 1.1 * sin(3.14159 * s) * exp(-dot(d, d) / 0.03);
         q += vec2(d.x * cos(a) - d.y * sin(a), d.x * sin(a) + d.y * cos(a)) - d;
       }
       q.x += 0.05 * q.y * sin(6.2832 * (turn + own * 0.37) - 5.0 * q.y);
-      float thin = abs(q.x) / (0.22 * max(1.0 - 0.75 * q.y, 0.1));
-      much = 1.3 * (1.0 - smoothstep(0.1, 1.0, thin)) * smoothstep(-0.04, 0.14, q.y) * (1.0 - smoothstep(0.45, 1.0, q.y))
-          * (1.0 - smoothstep(0.75, 1.0, abs(p.x))) * smoothstep(0.0, 0.1, high) * (1.0 - smoothstep(0.85, 1.0, high)) - 0.03;
+      float thin = abs(q.x) / (0.30 * max(1.0 - 0.8 * q.y, 0.08));
+      much = 0.9 * (1.0 - smoothstep(0.0, 1.0, thin)) * smoothstep(-0.04, 0.3, q.y) * (1.0 - smoothstep(0.3, 1.0, q.y))
+          * (1.0 - smoothstep(0.55, 1.0, abs(p.x))) * smoothstep(0.0, 0.25, high) * (1.0 - smoothstep(0.85, 1.0, high)) - 0.03;
     }
     if (both < 0.35) much = 0.0;          // the rim of a picture
     // soft, as a fine grain that changes with every picture, like everything see-through here
     float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + fract(t * 7.31) * 61.7) * 43758.5453);
-    if (grain * passed >= much) discard;
+    if (grain * (pool ? passed : max(passed, 0.75)) >= much) discard;
     g.albedo.rgb = vec3(0.0);
   }
 }
