@@ -3,7 +3,7 @@
 ## Workshop change notes
 ```
 0.4.0
-- Project Viewpoint: the Mimic's eyes and teeth glow in the dark, and the black flames on its skin and its pool move. Works in single player too
+- Project Viewpoint: the Mimic's eyes and teeth glow in the dark, and the black flames on its skin burn like real fire and its pool moves. Works in single player too
 - This part is optional: switch "The Mimic's look" on once in Viewpoint's add-on list
 - Needs FMG Things in the Dark 0.7.1. The voices are unchanged, so ZombieBuddy doesn't ask again
 ```
@@ -15,7 +15,7 @@
 
 **New, for everyone who plays with Project Viewpoint**
 - The Mimic's eyes and teeth now glow in the dark in first and third person
-- The black flames on its skin and the pool under it move
+- The black flames on its skin burn like real fire, and the pool under it moves
 - Works in single player too
 
 **What to do**

@@ -17,25 +17,18 @@ if (mine >= 0) {
   } else if (both > 0.03 && distance(place, body[mine].xyz + vec3(0.0, 0.0, 0.8)) < 2.2 && c.g < 0.25 * both && c.r > 0.27 * both && c.b > 0.27 * both && both < 0.81) {
     float side = c.r / both, high = clamp(c.g / both / 0.22, 0.0, 1.0), passed = both > 0.72 ? 1.0 : both / 0.7843, t = mimicRight.w, much;
     vec3 from = place - body[mine].xyz;
-    vec2 ask[4];
-    float cloud[4];
+    vec2 ask[2];
+    float cloud[2];
     bool pool = side > 0.5;
     vec2 p = pool ? vec2((side - 0.51) / 0.21, high) * 2.0 - 1.0 : vec2((side - 0.28) / 0.21 * 2.0 - 1.0, high);
-    float far = length(p), own = dot(from, vec3(3.7, 2.9, 2.3)) + 20.0;
+    float far = length(p), own = dot(from, vec3(1.9, 1.5, 0.9)) + 20.0;
     if (pool) {
       vec2 to = p / max(far, 0.001);
       float s = t * 0.22;
       ask[0] = to * 2.6 + vec2(s, -s);
       ask[1] = to * 5.5 + vec2(far * 2.0 - s * 2.0, s);
-      ask[2] = ask[0]; ask[3] = ask[1];
-    } else {
-      // it sways, slow and quick, and its tip comes and goes
-      ask[0] = vec2(high * 2.2 - t * 1.5, own);
-      ask[1] = vec2(high * 4.6 - t * 2.9, own * 1.7 + 9.0);
-      ask[2] = vec2(own * 1.3, t * 1.9);
-      ask[3] = vec2(p.x * 1.6 + own, high * 2.6 - t * 2.2);
     }
-    for (int i = 0; i < 4; i++) {
+    if (pool) for (int i = 0; i < 2; i++) {
       vec2 k = floor(ask[i]), f = ask[i] - k;
       f = f * f * (3.0 - 2.0 * f);
       vec4 n = fract(sin(vec4(dot(k, vec2(41.3, 289.1)), dot(k + vec2(1.0, 0.0), vec2(41.3, 289.1)), dot(k + vec2(0.0, 1.0), vec2(41.3, 289.1)), dot(k + 1.0, vec2(41.3, 289.1)))) * 437.58);
@@ -46,10 +39,19 @@ if (mine >= 0) {
       far /= less;
       much = clamp((body[mine].w - 1.0) * 3.0, 0.0, 1.0) * (1.0 - smoothstep(0.22 + 0.36 * tongue, 0.52 + 0.46 * tongue, far)) * (1.0 - smoothstep(0.85, 1.0, far));
     } else {
-      float up = high / (0.72 + 0.62 * cloud[2]);
-      p.x += ((cloud[0] - 0.5) * 1.5 + (cloud[1] - 0.5) * 0.7) * up;
-      float thin = abs(p.x) / max(1.0 - 0.6 * up, 0.15);
-      much = 1.9 * (1.0 - smoothstep(0.0, 1.0, thin)) * smoothstep(0.0, 0.2, high) * (1.0 - smoothstep(0.42, 1.0, up)) * (0.35 + 0.9 * cloud[3]) - 0.05;
+      // black fire: whirls rise through a flame on its left and right and roll it up. The same sums are in the main mod (tools/shaders/mimic.frag, fire)
+      float turn = t * 0.8;
+      vec2 q = vec2(p.x * 0.34, high);
+      for (int i = 0; i < 4; i++) {
+        float n = float(i), s = fract(turn + n * 0.25 + own * 0.618), hand = mod(n, 2.0) < 0.5 ? 1.0 : -1.0;
+        vec2 d = q - vec2(hand * (0.15 + 0.05 * sin(own * 5.0 + n * 2.0)), 1.25 * s - 0.05);
+        float a = hand * 2.4 * sin(3.14159 * s) * exp(-dot(d, d) / 0.022);
+        q += vec2(d.x * cos(a) - d.y * sin(a), d.x * sin(a) + d.y * cos(a)) - d;
+      }
+      q.x += 0.05 * q.y * sin(6.2832 * (turn + own * 0.37) - 5.0 * q.y);
+      float thin = abs(q.x) / (0.22 * max(1.0 - 0.75 * q.y, 0.1));
+      much = 1.3 * (1.0 - smoothstep(0.1, 1.0, thin)) * smoothstep(-0.04, 0.14, q.y) * (1.0 - smoothstep(0.45, 1.0, q.y))
+          * (1.0 - smoothstep(0.75, 1.0, abs(p.x))) * smoothstep(0.0, 0.1, high) * (1.0 - smoothstep(0.85, 1.0, high)) - 0.03;
     }
     if (both < 0.35) much = 0.0;          // the rim of a picture
     // soft, as a fine grain that changes with every picture, like everything see-through here
