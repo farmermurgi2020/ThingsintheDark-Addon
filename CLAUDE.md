@@ -19,6 +19,8 @@ Extras for FMG Things in the Dark that need Java, so that the main mod stays Lua
   Setting albedo.a to 0.25 makes a point shine. Package: `42/media/viewpoint/addons/titd-mimic-look`. `tools/build-look.sh` builds it and lets the installed Viewpoint check it
   (no marks = "normal" trust). Preview without the game: main mod, `PLAIN="180,1.3,2.6" LIVE=<mimic.glsl> tools/sim/shade.sh out.png`.
   Its `version=` goes up with every uploaded change: players switch each version on once. Never copy code or shaders of Viewpoint into the repo.
+  Lua finds its calls at `Viewpoint.Addons["titd-mimic-look"].TitDMimicLook` (`L.api`). No `lua.globals`: Viewpoint refuses such a name whenever it cannot read the Lua of every other mod in time
+  (owner's game, Project A-Life). In the log: "the Mimic's look in Viewpoint: switched on" at the start of a game, ": on, skin 2048" once it draws.
 - Owner, 2026-12-30: the copy speaks once the player is silent (0.8 s below the level of speech, or key let go); the true form doesn't. The taken body only repeats
   earlier recordings, and all players near it hear the same.
 - `Content/` = the owner's sounds: git-ignored, never in the repo.

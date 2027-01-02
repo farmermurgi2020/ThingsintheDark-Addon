@@ -19,6 +19,7 @@ public class LookCheck {
         for (var r : scan.refusals()) { bad++; System.out.println("!! JAR refused: " + r); }
         for (var f : scan.findings()) { bad++; System.out.println("!! JAR marked " + f); }
         if (scan.exports().size() != 3) { bad++; System.out.println("!! Lua sees " + scan.exports()); }
+        bad += viewpoint.addons.lua.LuaCheck.run(scan.shims(), dir.resolve(d.get("jar")), "Viewpoint/Addons/titd-mimic-look/TitDMimicLook");
         System.out.println(bad == 0 ? "   Viewpoint takes the add-on: no marks, " + scan.exports().size() + " calls for Lua" : "   " + bad + " problems");
         System.exit(bad == 0 ? 0 : 1);
     }

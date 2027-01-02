@@ -10,7 +10,16 @@ local L = { MOST = 3, shown = {} }
 ThingsintheDarkAddonLook = L
 local told, skin, failed = nil, nil, nil
 
-function L.on() return TitDMimicLook ~= nil and TitDMimicLook.on() == true end
+-- Where Viewpoint files the add-on's calls. Not under a name of its own: Viewpoint refuses that whenever it can't read the Lua of every other mod in time (2027-01-02, Project A-Life).
+function L.api()
+    local all = Viewpoint and Viewpoint.Addons
+    local mine = all and all["titd-mimic-look"]
+    return mine and mine.TitDMimicLook or nil
+end
+function L.on()
+    local api = L.api()
+    return api ~= nil and api.on() == true
+end
 
 function L.draw()
     local T = FMGThingsInTheDark
@@ -30,13 +39,14 @@ function L.draw()
     local now = T.now()
     local list = P.shownBodies(now)
     if list[1] == nil and not L.shown[1] then return end
-    TitDMimicLook.camera(cam.fx, cam.fy, cam.fz, cam.rx, cam.ry, cam.ux, cam.uy, cam.uz, cam.h / 2 / cam.far, now / 1000 % 3600)
+    local api = L.api()
+    api.camera(cam.fx, cam.fy, cam.fz, cam.rx, cam.ry, cam.ux, cam.uy, cam.uz, cam.h / 2 / cam.far, now / 1000 % 3600)
     for i = 1, L.MOST do
         local b = list[i]
         if b then
             local rise = T.View3D.rise(b.x, b.y)
-            TitDMimicLook.body(i, b.x - cam.x, b.y - cam.y, (b.h + rise - cam.z) * UP, b.pool + (b.fire == false and 2 or 0), b.hx - cam.x, b.hy - cam.y, (b.hh + rise - cam.z) * UP)
-        elseif L.shown[i] then TitDMimicLook.body(i, 0, 0, 0, -1, 0, 0, 0) end
+            api.body(i, b.x - cam.x, b.y - cam.y, (b.h + rise - cam.z) * UP, b.pool + (b.fire == false and 2 or 0), b.hx - cam.x, b.hy - cam.y, (b.hh + rise - cam.z) * UP)
+        elseif L.shown[i] then api.body(i, 0, 0, 0, -1, 0, 0, 0) end
         L.shown[i] = b ~= nil
     end
 end
@@ -48,4 +58,5 @@ end)
 Events.OnGameStart.Add(function()
     local P = FMGThingsInTheDark and FMGThingsInTheDark.MimicProbe
     if P then P.liveLook = L.on end
+    if Viewpoint then print("[ThingsintheDarkAddon] the Mimic's look in Viewpoint: " .. (L.api() and "switched on" or "not switched on in Viewpoint's add-on list, or refused by it")) end
 end)

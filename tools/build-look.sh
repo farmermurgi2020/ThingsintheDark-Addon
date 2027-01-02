@@ -11,6 +11,6 @@ node -e 'const fs=require("fs");fs.writeFileSync(process.argv[2],"package titd.l
 was=$(md5sum "$DIR/look.jar" 2>/dev/null | cut -d' ' -f1 || true)
 "$JDK/bin/jar" --create --file "$DIR/look.jar" --date=2026-01-01T00:00:00Z -C "$W/main" .
 echo "== Viewpoint add-on"
-"$JDK/bin/javac" --release 25 -encoding UTF-8 -proc:none -nowarn -cp "$VP" -d "$W/test" java/look-test/viewpoint/addons/LookCheck.java
+"$JDK/bin/javac" --release 25 -encoding UTF-8 -proc:none -nowarn -cp "$VP;$GAME/projectzomboid.jar" -d "$W/test" java/look-test/viewpoint/addons/LookCheck.java java/look-test/viewpoint/addons/lua/LuaCheck.java
 "$JDK/bin/java" -cp "$W/test;$VP;$GAME/projectzomboid.jar;$GAME/ZombieBuddy.jar" viewpoint.addons.LookCheck "$DIR" java/look/titd/look/mimic.glsl
 [ "$was" = "$(md5sum "$DIR/look.jar" | cut -d' ' -f1)" ] && echo "   look.jar unchanged" || echo "   look.jar rebuilt: raise version= in its addon.properties if it was uploaded already"
