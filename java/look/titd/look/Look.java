@@ -56,7 +56,7 @@ public final class Look implements Addon {
         now.up.set((float) ux, (float) uy, (float) uz, (float) tan);
     }
 
-    /** Mimic 1 to 3, seen from the camera: where it stands, how much of its pool there is (0 to 1, below 0: no Mimic), the middle of its head. */
+    /** Mimic 1 to 3, seen from the camera: where it stands, how much of its pool there is (0 to 1, and 2 more without the blaze behind it; below 0: no Mimic), the middle of its head. */
     @LuaExport
     public static void body(int i, double x, double y, double z, double pool, double hx, double hy, double hz) {
         if (now == null || i < 1 || i > 3) return;

@@ -35,7 +35,7 @@ function L.draw()
         local b = list[i]
         if b then
             local rise = T.View3D.rise(b.x, b.y)
-            TitDMimicLook.body(i, b.x - cam.x, b.y - cam.y, (b.h + rise - cam.z) * UP, b.pool, b.hx - cam.x, b.hy - cam.y, (b.hh + rise - cam.z) * UP)
+            TitDMimicLook.body(i, b.x - cam.x, b.y - cam.y, (b.h + rise - cam.z) * UP, b.pool + (b.fire == false and 2 or 0), b.hx - cam.x, b.hy - cam.y, (b.hh + rise - cam.z) * UP)
         elseif L.shown[i] then TitDMimicLook.body(i, 0, 0, 0, -1, 0, 0, 0) end
         L.shown[i] = b ~= nil
     end
