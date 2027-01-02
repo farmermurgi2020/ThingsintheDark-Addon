@@ -4,15 +4,19 @@
 //WHERE
 vec4 body[3] = vec4[3](mimicBodyOne, mimicBodyTwo, mimicBodyThree);
 vec3 head[3] = vec3[3](mimicHeadOne.xyz, mimicHeadTwo.xyz, mimicHeadThree.xyz);
+vec3 there = vec3(mimicHeadOne.w, mimicHeadTwo.w, mimicHeadThree.w);          // how much of its fire there is: fades when it dies; shine and small flames are out at half of it
 int mine = -1;
 if (mimicSize.x > 1.0) for (int i = 0; i < 3; i++) if (body[i].w > 0.5 && distance(place, body[i].xyz + vec3(0.0, 0.9, 0.0)) < 2.4) mine = i;
 if (mine >= 0) {
   vec3 c = g.albedo.rgb;
+  float still = clamp(there[mine] * 2.0 - 1.0, 0.0, 1.0);
+  // soft, as a fine grain that changes with every picture, like everything see-through on a body here
+  float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + fract(mimicSize.w * 7.31) * 61.7) * 43758.5453);
   vec3 off = abs(c - c.b - vec3(6.0, -6.0, 0.0) / 255.0);
   float both = c.r + c.b;
   bool calm = body[mine].w > 2.5;          // without the blaze (sandbox)
   if (c.g > 0.28 && max(off.r, off.g) < 2.6 / 255.0 && distance(place, head[mine]) < 0.75) {
-    g.albedo = vec4(vec3(c.b), 0.25);
+    g.albedo = vec4(vec3(c.b), grain < still ? 0.25 : g.albedo.a);
   } else if (both > 0.03 && distance(place, body[mine].xyz + vec3(0.0, 0.8, 0.0)) < 2.2 && c.g < 0.25 * both && c.r > 0.27 * both && c.b > 0.27 * both && c.r < 0.5 * both && both < 0.81) {
     // a flame on its skin: whirls rise through it on its left and right and roll it up. The same sums are in the main mod (tools/shaders/mimic.frag, fire)
     float high = clamp(c.g / both / 0.22, 0.0, 1.0), passed = both / 0.7843, t = mimicSize.w, turn = t * 0.8;
@@ -31,15 +35,14 @@ if (mine >= 0) {
         * (1.0 - smoothstep(0.55, 1.0, abs(p.x))) * smoothstep(0.0, 0.25, high) * (1.0 - smoothstep(0.85, 1.0, high)) - 0.03;
     if (both < 0.35) much = 0.0;          // the rim of a picture
     if (!calm) much *= 1.0 - smoothstep(0.55, 0.95, from.y);          // higher up the layers behind it do this, without grain
-    // soft, as a fine grain that changes with every picture, like everything see-through on a body here
-    float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + fract(t * 7.31) * 61.7) * 43758.5453);
+    much *= still;
     if (grain * max(passed, 0.75) >= much) discard;
     g.albedo.rgb = vec3(0.0);
   } else if (!calm) {
     // its own skin: the innermost and darkest flames behind it (layers.glsl) lick over it too, without grain. Not over the face, and not over who stands beside it
     vec3 along = head[mine] - body[mine].xyz, at = place - body[mine].xyz;
     float beside = distance(at, along * clamp(dot(at, along) / max(dot(along, along), 0.01), 0.0, 1.0));
-    float much = SKIN * (1.0 - smoothstep(0.3, 0.5, beside)) * smoothstep(0.2, 0.36, distance(place, head[mine]));
+    float much = SKIN * clamp(there[mine], 0.0, 1.0) * (1.0 - smoothstep(0.3, 0.5, beside)) * smoothstep(0.2, 0.36, distance(place, head[mine]));
     if (much > 0.0) {
       vec3 centre = vec3(mix(body[mine].x, head[mine].x, 0.5), max(head[mine].y - 0.42, body[mine].y + 0.3), mix(body[mine].z, head[mine].z, 0.5));
       vec2 flat_ = centre.xz - eye.xz;
