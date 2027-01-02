@@ -24,9 +24,9 @@ final class Fire implements DrawCallback {
         }
     }
 
-    /** From the world (tiles, height in floors) to Viewpoint's lengths: tiles, y up, from a point near the player. */
+    /** From the world (tiles, height in floors) to Viewpoint's lengths: tiles, y up, from a point near the player, and both ways across the map counted backwards. */
     static float[] scene(FrameView f, double x, double y, double z, double w) {
-        return new float[] { (float) (x - f.sceneOrigin().x()), (float) ((z - f.sceneOrigin().z()) * Look.UP), (float) (y - f.sceneOrigin().y()), (float) w };
+        return new float[] { (float) (f.sceneOrigin().x() - x), (float) ((z - f.sceneOrigin().z()) * Look.UP), (float) (f.sceneOrigin().y() - y), (float) w };
     }
 
     private void sky(DrawContext c, FrameView f, float[] foot, float[] head, float clock, float seen) {

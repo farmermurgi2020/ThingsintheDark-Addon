@@ -107,6 +107,20 @@ public class DrawCheck {
     }
     static void camera(double h, double f, double lookAt, double fov) { high = h; far = f; P = new org.joml.Matrix4f().perspective((float) fov, W / (float) H, .05f, 300).get(new float[16]); V = new org.joml.Matrix4f().lookAt(0, (float) h, (float) f, 0, (float) lookAt, 0, 0, 1, 0).get(new float[16]); }
 
+    /** Where a place on the map lies in Viewpoint's lengths, with the origin as Viewpoint itself hands it to an add-on. It counts both ways across the map backwards (its water_body.glsl:
+     *  world = -(uSceneOrigin.xz + p.xz)); the Mimic's fire burned on the far side of the player until 2027-01-02, and a Mimic standing on the origin didn't show it. */
+    static void place() throws Exception {
+        double camX = 12600.25, camY = 1370.5, camZ = 1, x = 12604, y = 1369, z = 1.5;
+        FrameContext c = new FrameContext();
+        c.scene = new SceneData(); c.scene.originX = -camX; c.scene.originY = camZ * UP; c.scene.originZ = -camY;          // as Viewpoint's FrameFill sets them
+        c.look(new org.joml.Matrix4f(), 0, 0, 0);
+        var view = AddonDraws.class.getDeclaredMethod("view", FrameContext.class); view.setAccessible(true);
+        var scene = Class.forName("titd.look.Fire").getDeclaredMethod("scene", FrameView.class, double.class, double.class, double.class, double.class); scene.setAccessible(true);
+        float[] is = (float[]) scene.invoke(null, view.invoke(null, c), x, y, z, 1.0);
+        double[] want = { -x - c.scene.originX, z * UP - c.scene.originY, -y - c.scene.originZ };
+        for (int i = 0; i < 3; i++) check(Math.abs(is[i] - want[i]) < .01, "the Mimic is put in the wrong place, " + "xyz".charAt(i) + ": " + is[i] + " instead of " + want[i]);
+    }
+
     public static void main(String[] a) throws Exception {
         GLFW.glfwInit(); GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE, 0);
         long w = GLFW.glfwCreateWindow(64, 64, "", 0, 0); GLFW.glfwMakeContextCurrent(w); GL.createCapabilities();
@@ -123,6 +137,7 @@ public class DrawCheck {
         solid = solid(java.nio.file.Files.readString(java.nio.file.Path.of(a[0], "surface.glsl")), java.nio.file.Files.readString(java.nio.file.Path.of(a[0], "body.glsl")));
         if (System.getenv("SCENE") != null) { scene(); return; }
 
+        place();
         camera(1.5, 3.2, .93, 1.05);
         byte[] empty = picture(null, null, 6, 3, -1, 1, 0), fire = picture(null, null, 6, 3, 1, 1, 0), calm = picture(null, null, 6, 3, 3, 1, 0), air = picture(null, null, 6, 3, 0, 1, 0), faint = picture(null, null, 6, 3, 1, .5, 0), gone = picture(null, null, 6, 3, 1, 0, 0), before = picture(null, null, -.6, 3, 1, 1, 0), above = picture(null, null, 6, 3, 3, 1, -3), bare = picture(null, null, 6, 3, -1, 1, -3);
         check(java.util.Arrays.equals(empty, gone), "a hidden Mimic still burns");
