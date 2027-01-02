@@ -52,11 +52,11 @@ do
     check(T.MimicProbe.liveLook() == false, "no Viewpoint: the Mimic keeps its usual skin")
     T.MimicProbe.shownBodies = function() return list3 end draw() check(#cams == 0, "and nothing is asked of it")
     local on = false Viewpoint = { Addons = {} } draw() check(T.MimicProbe.liveLook() == false, "Viewpoint without our add-on: the same")
-    Viewpoint.Addons["titd-mimic-look"] = { TitDMimicLook = { on = function() return on end, camera = function(...) cams[#cams + 1] = { ... } end, body = function(...) bodies[#bodies + 1] = { ... } end } }
+    Viewpoint.Addons["titd-mimic-look"] = { TitDMimicLook = { on = function() return on end, clock = function(...) cams[#cams + 1] = { ... } end, body = function(...) bodies[#bodies + 1] = { ... } end } }
     draw() check(T.MimicProbe.liveLook() == false and #cams == 0, "the add-on there, but switched off: the same")
     on = true draw() check(T.MimicProbe.liveLook() == true and #cams == 0, "on, no Mimic: the living skin is ready, nothing to say")
     list3 = { { x = 14, y = 21, h = 0, pool = 1, hx = 14.1, hy = 21, hh = 0.7 } } draw()
-    local b = bodies[1] check(#cams == 1 and cams[1][9] == 1 and #bodies == 1 and b[1] == 1 and b[2] == 4 and b[3] == 1 and math.abs(b[4] + 1.2247) < 0.001 and b[5] == 1 and math.abs(b[8] - 0.49) < 0.001, "a Mimic: seen from the camera, in tiles")
+    local b = bodies[1] check(#cams == 1 and #bodies == 1 and b[1] == 1 and b[2] == 14 and b[3] == 21 and b[4] == 0 and b[5] == 1 and b[6] == 14.1 and b[8] == 0.7 and b[9] == 1, "a Mimic: where it is in the world")
     list3[1].fire = false bodies = {} draw() check(bodies[1][5] == 3, "the blaze switched off in the sandbox: told with the pool")
     list3 = {} bodies = {} draw() check(#bodies == 1 and bodies[1][5] == -1, "gone: taken back once") draw() check(#bodies == 1, "and quiet again")
     view = false list3 = { { x = 1, y = 1, h = 0, pool = 1, hx = 1, hy = 1, hh = 1 } } draw() check(#bodies == 1, "in the game's own view: nothing")

@@ -23,7 +23,7 @@ public class LuaCheck {
         wrong.addAll(out.refusals());
         Object t = lua;
         for (String k : where.split("/")) t = t instanceof KahluaTable q ? q.rawget(k) : null;
-        for (String k : new String[] { "on", "camera", "body" }) if (!(t instanceof KahluaTable q) || q.rawget(k) == null) wrong.add(where + "/" + k + " is not there");
+        for (String k : new String[] { "on", "clock", "body" }) if (!(t instanceof KahluaTable q) || q.rawget(k) == null) wrong.add(where + "/" + k + " is not there");
         show(lua, "");
         for (String w : wrong) System.out.println("!! Lua: " + w);
         System.out.println(wrong.isEmpty() ? "   Lua finds the add-on at " + where : "   " + wrong.size() + " problems");

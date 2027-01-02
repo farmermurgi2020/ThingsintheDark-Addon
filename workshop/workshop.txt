@@ -10,7 +10,7 @@ description=[h2]What it does[/h2]
 description=[list]
 description=[*]Speak in voice chat near your Mimic's copy, and it repeats your words in your own voice, like over a walkie-talkie. Only you hear that.
 description=[*]If the Mimic takes your body, that body says the last things you said now and then. Every player near it hears them, until somebody kills it.
-description=[*]Playing with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528]Project Viewpoint[/url]? The Mimic's eyes and teeth glow in the dark in first and third person, and the black flames on its skin and its pool move. Switch "The Mimic's look" on once in Viewpoint's add-on list. Works in single player too.
+description=[*]Playing with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528]Project Viewpoint[/url]? The Mimic's eyes and teeth glow in the dark in first and third person, and its black fire burns in layers over a dark, moving pool. Switch "The Mimic's look" on once in Viewpoint's add-on list. Works in single player too.
 description=[/list]
 description=
 description=[h2]Your voice and your privacy[/h2]

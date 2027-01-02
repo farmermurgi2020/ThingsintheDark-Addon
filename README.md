@@ -5,7 +5,7 @@ Optional add-on for **FMG Things in the Dark** (Project Zomboid Build 42). Proto
 - Near you (10 tiles), the Mimic's copy repeats what you say in voice chat: in your own voice, like over a walkie-talkie, once you have finished talking. Only you hear that.
 - If the Mimic kills you and your body gets up again, that body says your last recordings now and then. **Every player near it hears them**, all the same one at the same time, until somebody kills it.
 
-- With [Project Viewpoint](https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528) (single player too): the Mimic's own eyes and teeth shine in first and third person, and the black flames on its skin and its pool move. Switch "The Mimic's look" on once in Viewpoint's add-on window. Without it, the Mimic looks as the main mod makes it.
+- With [Project Viewpoint](https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528) (single player too): the Mimic's own eyes and teeth shine in first and third person, and its black fire burns in layers over a dark, moving pool. Switch "The Mimic's look" on once in Viewpoint's add-on window. Without it, the Mimic looks as the main mod makes it.
 
 - Needs FMG Things in the Dark and [ZombieBuddy](https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853); each player approves the Java file once.
 - The voices: multiplayer only, hosted games included. Only what you send to the game's voice chat is repeated.
