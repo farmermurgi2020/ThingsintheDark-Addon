@@ -1,7 +1,7 @@
 name=ThingsintheDark-Addon
 id=ThingsintheDarkAddon
-description=Optional extra for FMG Things in the Dark: near you, the Mimic's copy repeats what you say in voice chat, in your own voice, like over a walkie-talkie. If the Mimic takes your body, players near that body hear your last recordings from it until it is killed. Memory only, never on disk.
-modversion=0.3.1
+description=Optional extra for FMG Things in the Dark: near you, the Mimic's copy repeats what you say in voice chat, in your own voice, like over a walkie-talkie. If the Mimic takes your body, players near that body hear your last recordings from it until it is killed. Memory only, never on disk. With Project Viewpoint: the Mimic's eyes and teeth shine and its flames move there too, once you switch that on in Viewpoint's add-on window.
+modversion=0.4.0
 poster=poster.png
 require=\ZombieBuddy,\FMGThingsInTheDark
 javaJarFile=media/java/client/ThingsintheDarkAddon.jar

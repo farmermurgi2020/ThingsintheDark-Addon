@@ -42,6 +42,25 @@ serverCmd(M, "say", { id = "zz", key = 6, clip = 1 }) check(#said == 1, "a voice
 me = nil go(300) check(true, "no player for a moment: no crash") me = { isDead = function() return dead end }
 client = false list = { { "bob", mine } } was = #calls go(500) check(#calls == was, "single player: nothing")
 
+-- the Mimic's look in Viewpoint
+do
+    local was, draw, start, cams, bodies, view, list3 = Events, nil, nil, {}, {}, true, {}
+    Events = { OnPreUIDraw = { Add = function(f) draw = f end }, OnGameStart = { Add = function(f) start = f end } }
+    local T = FMGThingsInTheDark T.now = function() return now end
+    T.View3D = { on = function() return view end, now = function() return { x = 10, y = 20, z = 0.5, fx = 1, fy = 0, fz = 0, rx = 0, ry = 1, ux = 0, uy = 0, uz = 1, h = 1000, far = 500 } end, rise = function() return 0 end }
+    runFile("client/ThingsintheDarkAddonLook.lua") start() draw()
+    check(T.MimicProbe.liveLook() == false, "no Viewpoint: the Mimic keeps its usual skin")
+    T.MimicProbe.shownBodies = function() return list3 end draw() check(#cams == 0, "and nothing is asked of it")
+    local on = false TitDMimicLook = { on = function() return on end, camera = function(...) cams[#cams + 1] = { ... } end, body = function(...) bodies[#bodies + 1] = { ... } end }
+    draw() check(T.MimicProbe.liveLook() == false and #cams == 0, "the add-on there, but switched off: the same")
+    on = true draw() check(T.MimicProbe.liveLook() == true and #cams == 0, "on, no Mimic: the living skin is ready, nothing to say")
+    list3 = { { x = 14, y = 21, h = 0, pool = 1, hx = 14.1, hy = 21, hh = 0.7 } } draw()
+    local b = bodies[1] check(#cams == 1 and cams[1][9] == 1 and #bodies == 1 and b[1] == 1 and b[2] == 4 and b[3] == 1 and math.abs(b[4] + 1.2247) < 0.001 and b[5] == 1 and math.abs(b[8] - 0.49) < 0.001, "a Mimic: seen from the camera, in tiles")
+    list3 = {} bodies = {} draw() check(#bodies == 1 and bodies[1][5] == -1, "gone: taken back once") draw() check(#bodies == 1, "and quiet again")
+    view = false list3 = { { x = 1, y = 1, h = 0, pool = 1, hx = 1, hy = 1, hh = 1 } } draw() check(#bodies == 1, "in the game's own view: nothing")
+    Events, TitDMimicLook = was, nil
+end
+
 -- the notice on joining
 do
     local look, boxes, lines, off, echo = nil, {}, {}, 0, ThingsInTheDarkAddonEcho

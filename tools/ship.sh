@@ -6,6 +6,7 @@ ROOT="$(pwd -W 2>/dev/null || pwd)"; GAME="${PZ_DIR:-D:/SteamLibrary/steamapps/c
 cmp -s "$MOD/mod.info" "$MOD/42/mod.info" || { echo "!! the two mod.info differ"; exit 1; }
 for f in $(find "$MOD" -path "*Translate*" -name "*.json"); do node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" "$f"; done
 bash tools/build-java.sh
+bash tools/build-look.sh
 echo "== Lua"
 ( cd "$GAME" && "${JDK:-$HOME/tools/jdk25}/bin/java" -cp projectzomboid.jar "$ROOT/tools/Sim.java" "$ROOT/$MOD/42/media/lua" "$ROOT/tools/check.lua" )
 if [ -n "${1:-}" ]; then

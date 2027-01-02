@@ -10,6 +10,7 @@ description=[h2]What it does[/h2]
 description=[list]
 description=[*]Speak in voice chat near your Mimic's copy, and it repeats your words in your own voice, like over a walkie-talkie. Only you hear that.
 description=[*]If the Mimic takes your body, that body says the last things you said now and then. Every player near it hears them, until somebody kills it.
+description=[*]Playing with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528]Project Viewpoint[/url]? The Mimic's eyes and teeth glow in the dark in first and third person, and the black flames on its skin and its pool move. Switch "The Mimic's look" on once in Viewpoint's add-on list. Works in single player too.
 description=[/list]
 description=
 description=[h2]Your voice and your privacy[/h2]
@@ -24,7 +25,8 @@ description=[/list]
 description=
 description=[h2]Good to know[/h2]
 description=[list]
-description=[*]Multiplayer only, hosted games included, with the game's voice chat switched on.
+description=[*]The voices: multiplayer only, hosted games included, with the game's voice chat switched on.
+description=[*]The look in Project Viewpoint is optional and only on your own screen. Nothing changes if you don't use Viewpoint.
 description=[*]Contains Java. ZombieBuddy asks each player once whether to allow it, and again only when the Java part changes.
 description=[*]Needed on the server and on every player's game. The server itself runs no Java for it.
 description=[*]Built for Build 42. Tested on 42.23.0 on a hosted game with one player. Dedicated servers and several players: testing now.

@@ -1,0 +1,60 @@
+// The Mimic in Viewpoint: its eyes and teeth shine, the flames on its skin and its pool move. Runs at the end of the shader for everybody's body, so first:
+// does this point belong to a Mimic? By its place (near one of up to three), then by the colour the mod's second skin has there (../tools of the main mod,
+// mimic_pool_skin.py). Lengths in tiles, seen from the camera.
+float deep = 1.0 / max(gl_FragCoord.w, 0.000001);
+vec2 way = (gl_FragCoord.xy / mimicSize * 2.0 - 1.0) * vec2(mimicSize.x / max(mimicSize.y, 1.0), 1.0) * mimicUp.w * deep;
+vec3 place = mimicAhead.xyz * deep + mimicRight.xyz * way.x + mimicUp.xyz * way.y;
+vec4 body[3] = vec4[3](mimicBodyOne, mimicBodyTwo, mimicBodyThree);
+vec3 head[3] = vec3[3](mimicHeadOne, mimicHeadTwo, mimicHeadThree);
+int mine = -1;
+if (mimicSize.x > 1.0) for (int i = 0; i < 3; i++) if (body[i].w > 0.5 && distance(place, body[i].xyz + vec3(0.0, 0.0, 0.9)) < 2.4) mine = i;
+if (mine >= 0) {
+  vec3 c = g.albedo.rgb;
+  vec3 off = abs(c - c.b - vec3(6.0, -6.0, 0.0) / 255.0);
+  float both = c.r + c.b;
+  if (c.g > 0.28 && max(off.r, off.g) < 2.6 / 255.0 && distance(place, head[mine]) < 0.75) {
+    g.albedo = vec4(vec3(c.b), 0.25);
+  } else if (both > 0.03 && distance(place, body[mine].xyz + vec3(0.0, 0.0, 0.8)) < 2.2 && c.g < 0.25 * both && c.r > 0.27 * both && c.b > 0.27 * both && both < 0.81) {
+    float side = c.r / both, high = clamp(c.g / both / 0.22, 0.0, 1.0), passed = both > 0.72 ? 1.0 : both / 0.7843, t = mimicRight.w, much;
+    vec3 from = place - body[mine].xyz;
+    vec2 ask[4];
+    float cloud[4];
+    bool pool = side > 0.5;
+    vec2 p = pool ? vec2((side - 0.51) / 0.21, high) * 2.0 - 1.0 : vec2((side - 0.28) / 0.21 * 2.0 - 1.0, high);
+    float far = length(p), own = dot(from, vec3(3.7, 2.9, 2.3)) + 20.0;
+    if (pool) {
+      vec2 to = p / max(far, 0.001);
+      float s = t * 0.22;
+      ask[0] = to * 2.6 + vec2(s, -s);
+      ask[1] = to * 5.5 + vec2(far * 2.0 - s * 2.0, s);
+      ask[2] = ask[0]; ask[3] = ask[1];
+    } else {
+      // it sways, slow and quick, and its tip comes and goes
+      ask[0] = vec2(high * 2.2 - t * 1.5, own);
+      ask[1] = vec2(high * 4.6 - t * 2.9, own * 1.7 + 9.0);
+      ask[2] = vec2(own * 1.3, t * 1.9);
+      ask[3] = vec2(p.x * 1.6 + own, high * 2.6 - t * 2.2);
+    }
+    for (int i = 0; i < 4; i++) {
+      vec2 k = floor(ask[i]), f = ask[i] - k;
+      f = f * f * (3.0 - 2.0 * f);
+      vec4 n = fract(sin(vec4(dot(k, vec2(41.3, 289.1)), dot(k + vec2(1.0, 0.0), vec2(41.3, 289.1)), dot(k + vec2(0.0, 1.0), vec2(41.3, 289.1)), dot(k + 1.0, vec2(41.3, 289.1)))) * 437.58);
+      cloud[i] = mix(mix(n.x, n.y, f.x), mix(n.z, n.w, f.x), f.y);
+    }
+    if (pool) {
+      float less = mix(0.35, 1.0, body[mine].w - 1.0), tongue = cloud[0] * 0.65 + cloud[1] * 0.35;
+      far /= less;
+      much = clamp((body[mine].w - 1.0) * 3.0, 0.0, 1.0) * (1.0 - smoothstep(0.22 + 0.36 * tongue, 0.52 + 0.46 * tongue, far)) * (1.0 - smoothstep(0.85, 1.0, far));
+    } else {
+      float up = high / (0.72 + 0.62 * cloud[2]);
+      p.x += ((cloud[0] - 0.5) * 1.5 + (cloud[1] - 0.5) * 0.7) * up;
+      float thin = abs(p.x) / max(1.0 - 0.6 * up, 0.15);
+      much = 1.9 * (1.0 - smoothstep(0.0, 1.0, thin)) * smoothstep(0.0, 0.2, high) * (1.0 - smoothstep(0.42, 1.0, up)) * (0.35 + 0.9 * cloud[3]) - 0.05;
+    }
+    if (both < 0.35) much = 0.0;          // the rim of a picture
+    // soft, as a fine grain that changes with every picture, like everything see-through here
+    float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + fract(t * 7.31) * 61.7) * 43758.5453);
+    if (grain * passed >= much) discard;
+    g.albedo.rgb = vec3(0.0);
+  }
+}
